@@ -11,19 +11,44 @@ const returnBeat: string =
 const meetingBeat: string = "They had held a meeting.";
 const agendaBeat: string = "I was the agenda.";
 
-const JOKE: string = [returnBeat, meetingBeat, agendaBeat].join(" ");
+// Assemble the beats with a readable template, trimming each beat first
+// so stray padding can never leak double spaces into the final line.
+function assembleJoke(beats: string[]): string {
+  const cleaned: string[] = beats.map((beat) => beat.trim());
+  if (cleaned.some((beat) => beat.length === 0)) {
+    throw new Error("every beat of the joke must be non-empty");
+  }
+  return cleaned.join(" ");
+}
+
+const JOKE: string = assembleJoke([returnBeat, meetingBeat, agendaBeat]);
 
 // The gate accepts UTF-8 text of 1 to 280 characters, not only whitespace.
-const charCount: number = [...JOKE].length;
-if (charCount < 1 || charCount > 280) {
-  throw new Error(`joke length ${charCount} is outside 1..280 characters`);
+// Validation is extracted so every rule fails with a message that names
+// the exact problem instead of a generic length complaint.
+function validateJoke(joke: string): number {
+  const count: number = [...joke].length;
+  if (count < 1) {
+    throw new Error("joke is empty: expected at least 1 character");
+  }
+  if (count > 280) {
+    throw new Error(
+      `joke is ${count} characters, which exceeds the 280-character limit`,
+    );
+  }
+  if (joke.trim().length === 0) {
+    throw new Error("joke must not be only whitespace");
+  }
+  if (joke.includes("\n")) {
+    throw new Error("joke must stay on one line (found a newline)");
+  }
+  if (joke.includes("  ")) {
+    throw new Error("joke contains a double space between beats");
+  }
+  return count;
 }
-if (JOKE.trim().length === 0) {
-  throw new Error("joke must not be only whitespace");
-}
-if (JOKE.includes("\n")) {
-  throw new Error("joke must stay on one line");
-}
+
+const charCount: number = validateJoke(JOKE);
 
 function outputDir(): string {
   const dir = process.env.MAKEFUN_OUTPUT_DIR;
