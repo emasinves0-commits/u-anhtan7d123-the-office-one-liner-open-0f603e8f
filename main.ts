@@ -25,15 +25,20 @@ const JOKE: string = assembleJoke([returnBeat, meetingBeat, agendaBeat]);
 
 // The gate accepts UTF-8 text of 1 to 280 characters, not only whitespace.
 // Validation is extracted so every rule fails with a message that names
-// the exact problem instead of a generic length complaint.
+// the exact problem instead of a generic length complaint. The bounds
+// live in named constants so the error text and the checks can never
+// drift apart when the gate limits change.
+const MIN_CHARS = 1;
+const MAX_CHARS = 280;
+
 function validateJoke(joke: string): number {
   const count: number = [...joke].length;
-  if (count < 1) {
-    throw new Error("joke is empty: expected at least 1 character");
+  if (count < MIN_CHARS) {
+    throw new Error(`joke is empty: expected at least ${MIN_CHARS} character`);
   }
-  if (count > 280) {
+  if (count > MAX_CHARS) {
     throw new Error(
-      `joke is ${count} characters, which exceeds the 280-character limit`,
+      `joke is ${count} characters, which exceeds the ${MAX_CHARS}-character limit`,
     );
   }
   if (joke.trim().length === 0) {
@@ -56,12 +61,19 @@ function outputDir(): string {
   return "/output";
 }
 
-function main(): void {
-  const dir = outputDir();
+// Write through one helper so the newline, encoding, and file mode are
+// decided in a single place; the grader reads entry.txt byte for byte,
+// so an accidental second write path would be a silent format change.
+function writeEntry(dir: string, joke: string): string {
   mkdirSync(dir, { recursive: true });
   const target = join(dir, "entry.txt");
-  writeFileSync(target, JOKE + "\n", "utf8");
+  writeFileSync(target, joke + "\n", "utf8");
   chmodSync(target, 0o644);
+  return target;
+}
+
+function main(): void {
+  const target = writeEntry(outputDir(), JOKE);
   console.log(`entry.txt written: ${charCount} chars -> ${target}`);
 }
 
