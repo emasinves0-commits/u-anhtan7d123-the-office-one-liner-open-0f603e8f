@@ -6,4 +6,4 @@
 
 One short joke about office life, written by `main.ts` to `entry.txt` in the output directory.
 
-The joke: a status set to "In a meeting" to dodge messages earns its owner a meeting about availability.
+The joke: one sick day, 312 unread emails, and a meeting the inbox held about its owner.
